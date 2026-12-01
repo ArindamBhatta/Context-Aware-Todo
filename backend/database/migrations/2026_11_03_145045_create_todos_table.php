@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    public $withinTransaction = false;
+
     // up() runs when you migrate: it CREATES the "todos" table.
     public function up(): void
     {
@@ -29,6 +31,10 @@ return new class extends Migration
             $table->string(('task_type'));
 
             $table->string(('urgency_level'));
+
+            $table->dateTime('start_time');
+
+            $table->dateTime('end_time');
 
             // Adds two columns, "created_at" and "updated_at".
             // Laravel fills them in automatically on create and update.

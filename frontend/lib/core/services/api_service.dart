@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:todo/features/add_todo/data/model/todo.dart';
 
 /// Talks to the Laravel backend (`backend/routes/api.php` -> /api/todos).
 class ApiService {
@@ -26,10 +27,11 @@ class ApiService {
     try {
       final String taskId = taskMap['id'].toString();
 
-      // Drop local-only sync fields before sending.
-      final Map<String, dynamic> body = Map<String, dynamic>.from(taskMap)
-        ..remove('is_synced');
-      final String payload = jsonEncode(body);
+      // Convert the local SQLite row into the API format (snake_case enum
+      // values, real booleans, no local-only fields like is_synced).
+      final String payload = jsonEncode(
+        TodoModel.fromJson(taskMap).toApiJson(),
+      );
 
       final http.Response updateResponse = await http.put(
         Uri.parse('$baseUrl/todos/$taskId'),

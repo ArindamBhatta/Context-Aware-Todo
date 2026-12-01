@@ -6,13 +6,25 @@ const Uuid uuid = Uuid();
 
 //Urgency Levels
 enum TodoUrgencyLevel {
-  urgentImportant("Urgent Important"),
-  notUrgentImportant("Not Urgent Important"),
-  notImportantUrgent("Not Important Urgent"),
-  notImportantNotUrgent("Not Important Not Urgent");
+  urgentImportant("Urgent Important", "urgent_important"),
+  notUrgentImportant("Not Urgent Important", "not_urgent_important"),
+  notImportantUrgent("Not Important Urgent", "urgent_not_important"),
+  notImportantNotUrgent("Not Important Not Urgent", "not_urgent_not_important");
 
+  /// Display / local SQLite value.
   final String value;
-  const TodoUrgencyLevel(this.value);
+
+  /// Value sent to the Laravel API (matches `App\Enums\UrgencyLevel`).
+  final String apiValue;
+  const TodoUrgencyLevel(this.value, this.apiValue);
+
+  /// Converts a stored display value to the API value, or null if unknown.
+  static String? toApiValue(String value) {
+    for (final level in TodoUrgencyLevel.values) {
+      if (level.value == value) return level.apiValue;
+    }
+    return null;
+  }
 }
 
 //Urgency Level Icons
@@ -43,9 +55,28 @@ enum Category {
   leisure("Leisure"),
   fun("Fun");
 
+  /// Display / local SQLite value.
   final String value;
   const Category(this.value);
+
+  /// Value sent to the Laravel API (matches `App\Enums\Category`).
+  String get apiValue => name;
+
+  /// Converts a stored display value to the API value, or null if unknown.
+  static String? toApiValue(String value) {
+    for (final category in Category.values) {
+      if (category.value == value) return category.apiValue;
+    }
+    return null;
+  }
 }
+
+/// Task types. Local values are 'quick' / 'project'; the API uses
+/// `quick_task` / `project_task` (matches `App\Enums\TaskType`).
+const Map<String, String> taskTypeApiValues = {
+  'quick': 'quick_task',
+  'project': 'project_task',
+};
 
 final Map<String, String> categoryImageMap = {
   'Office': 'assets/images/categories/Office.jpg',
@@ -104,6 +135,22 @@ class TodoModel {
       isPending: isPending ?? this.isPending,
       taskType: taskType ?? this.taskType,
     );
+  }
+
+  /// JSON body for the Laravel API (snake_case enum values, real booleans).
+  Map<String, Object?> toApiJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'category': Category.toApiValue(category) ?? category.toLowerCase(),
+      'urgency_level':
+          TodoUrgencyLevel.toApiValue(urgencyLevel) ?? urgencyLevel,
+      'task_type': taskTypeApiValues[taskType] ?? taskType,
+      'is_pending': isPending,
+      'start_time': startTime.toIso8601String(),
+      'end_time': endTime.toIso8601String(),
+    };
   }
 
   Map<String, Object?> toJson() {
