@@ -16,7 +16,7 @@ class TodoController extends Controller
         return Todo::latest()->get();
     }
 
-    // CREATE: POST /api/todos
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -39,11 +39,6 @@ class TodoController extends Controller
     }
 
     // READ ONE: GET /api/todos/{todo}
-    //
-    // "Route model binding": because the parameter is typed as Todo $todo,
-    // Laravel reads the {todo} id from the URL, runs Todo::find(id) for you,
-    // and passes in the found row.
-    // If there is no row with that id, Laravel automatically returns 404 Not Found.
     public function show(Todo $todo)
     {
         return $todo;
@@ -76,10 +71,8 @@ class TodoController extends Controller
     // DELETE: DELETE /api/todos/{todo}
     public function destroy(Todo $todo)
     {
-        // Remove the row from the database (a DELETE FROM todos ... query).
         $todo->delete();
 
-        // 204 "No Content": success, with nothing to send back.
         return response()->noContent();
     }
 }
